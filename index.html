@@ -5,46 +5,53 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shree Brahmani Jewellers</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f7f5f0;color:#30251d;font-family:Arial,sans-serif}
 header{background:#392719;color:white;padding:22px 16px}
-header h2{margin:0 0 6px;font-size:22px}
+header h2{margin:0 0 6px;font-size:23px}
 header p{margin:0;color:#e7d4ad}
-nav{display:flex;overflow-x:auto;background:white;padding:10px;gap:8px;position:sticky;top:0;z-index:5}
-nav button{white-space:nowrap;border:1px solid #ddd;background:white;padding:12px 14px;border-radius:10px;font-size:14px}
+nav{display:flex;overflow-x:auto;gap:8px;background:white;padding:10px;position:sticky;top:0;z-index:5}
+nav button{white-space:nowrap;border:1px solid #ddd;background:white;padding:12px;border-radius:9px}
 nav button.active{background:#a77b35;color:white}
-main{padding:16px;max-width:950px;margin:auto}
-.card{background:white;border-radius:15px;padding:17px;margin:13px 0;box-shadow:0 2px 8px #0000000c}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+main{padding:14px;max-width:950px;margin:auto}
+.page{display:none}.page.show{display:block}
+.card{background:white;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #0000000c}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .stat{font-size:23px;font-weight:bold;color:#956b2c;margin-top:8px}
-input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;border-radius:9px;font-size:16px;background:white}
-label{font-size:14px;font-weight:bold;display:block}
-button.primary{background:#8b642d;color:white;border:0;border-radius:9px;padding:13px 18px;font-size:15px}
+label{display:block;font-size:14px;font-weight:bold;margin-top:9px}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:16px;background:white;color:#30251d}
+button{cursor:pointer}
+button.primary,.primary{background:#8b642d;color:white;border:0;border-radius:8px;padding:12px 16px;font-size:15px;margin:5px 3px 5px 0}
 button.danger{background:#a33;color:white;border:0;border-radius:7px;padding:8px}
-button.secondary{background:#eee;color:#30251d;border:0;border-radius:8px;padding:10px}
-.page{display:none}
-.page.show{display:block}
+button.secondary{background:#eee;border:0;border-radius:8px;padding:11px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:500px}
+td,th{padding:9px 6px;border-bottom:1px solid #eee;text-align:left}
+.tablewrap{overflow-x:auto}
 .small{color:#777;font-size:13px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{padding:9px 5px;border-bottom:1px solid #eee;text-align:left}
-.table-wrap{overflow-x:auto}
-.total{font-size:19px;font-weight:bold;color:#956b2c}
-.row{display:flex;justify-content:space-between;gap:10px;margin:9px 0}
-hr{border:0;border-top:1px solid #eee;margin:14px 0}
-.full{width:100%}
-@media(max-width:500px){.grid{grid-template-columns:1fr}}
+.total{font-size:21px;font-weight:bold;color:#956b2c}
+.line{border-top:1px solid #eee;margin:12px 0;padding-top:10px}
+.billpaper{background:white;padding:18px;border:1px solid #ddd;border-radius:8px;margin-top:15px}
+.billpaper h2,.billpaper h3{text-align:center}
+.right{text-align:right}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.notice{background:#fff6df;padding:12px;border-radius:8px;font-size:13px}
+@media(max-width:500px){
+ .grid{grid-template-columns:1fr 1fr}
+ main{padding:10px}
+ .card{padding:13px}
+ .row{grid-template-columns:1fr}
+}
 @media print{
-body{background:white!important}
-body *{visibility:hidden!important}
-#printArea,#printArea *{visibility:visible!important}
-#printArea{position:absolute;left:0;top:0;width:100%;padding:15px}
-.no-print{display:none!important}
+ body{background:white}
+ header,nav,main>.page:not(#billing),#billing>h2,#billing>.no-print{display:none!important}
+ #billing{display:block!important}
+ #billing .card:not(.print-area){display:none!important}
+ .print-area{display:block!important;border:0;box-shadow:none;padding:0}
+ .billpaper{border:0}
 }
 </style>
 </head>
-
 <body>
 
 <header>
@@ -58,68 +65,71 @@ body *{visibility:hidden!important}
 <button onclick="showPage('customers',this)">Customers</button>
 <button onclick="showPage('suppliers',this)">Wholesalers</button>
 <button onclick="showPage('billing',this)">Billing</button>
-<button onclick="showPage('history',this)">Bill History</button>
 <button onclick="showPage('expenses',this)">Expenses</button>
-<button onclick="showPage('rates',this)">Rates / Settings</button>
+<button onclick="showPage('settings',this)">Settings</button>
 </nav>
 
 <main>
 
-<!-- DASHBOARD -->
 <section id="home" class="page show">
 <h2>Dashboard</h2>
 <div class="grid">
-<div class="card">Gold Stock<div class="stat" id="goldTotal">0 gm</div></div>
-<div class="card">Silver Stock<div class="stat" id="silverTotal">0 gm</div></div>
+<div class="card">Gold Stock<div class="stat" id="goldTotal">0.000 gm</div></div>
+<div class="card">Silver Stock<div class="stat" id="silverTotal">0.000 gm</div></div>
 <div class="card">Customers<div class="stat" id="customerTotal">0</div></div>
 <div class="card">Stock Items<div class="stat" id="itemTotal">0</div></div>
 <div class="card">Total Bills<div class="stat" id="billTotal">0</div></div>
-<div class="card">Total Expenses<div class="stat" id="expenseTotal">₹0</div></div>
+<div class="card">Expenses<div class="stat" id="expenseTotal">₹0</div></div>
 </div>
 <div class="card">
-<h3>Welcome to your Jewellery Software</h3>
+<h3>Welcome to Jewellery Software</h3>
 <p>Manage stock, customers, wholesalers, billing and expenses.</p>
-<p class="small">Shree Brahmani Jewellers Management System</p>
+<p class="small">Data is saved in this browser only.</p>
 </div>
 </section>
 
-<!-- STOCK -->
 <section id="stock" class="page">
-<h2>Stock Management</h2>
+<h2>Stock Management / સ્ટોક</h2>
 <div class="card">
 <h3>Add New Item</h3>
-<label>Metal</label>
+<label>Metal / ધાતુ</label>
 <select id="metal"><option>Gold</option><option>Silver</option></select>
-<label>Item Name</label>
+<label>Item Name / વસ્તુનું નામ</label>
 <input id="itemName" placeholder="Ring, Chain, Necklace">
-<label>Purity / Carat</label>
-<input id="purity" placeholder="22K, 18K, 925">
-<label>Weight (grams)</label>
+<label>Purity / કેરેટ</label>
+<select id="purity">
+<option>22K</option><option>24K</option><option>18K</option><option>925</option><option>999</option>
+</select>
+<label>Weight (grams) / વજન</label>
 <input id="weight" type="number" step="0.001">
-<label>Pieces</label>
+<label>Pieces / નંગ</label>
 <input id="pieces" type="number" value="1">
-<label>Tag Number</label>
-<input id="tag" placeholder="Existing tag number">
-<button class="primary" onclick="addStock()">Save Stock</button>
+<label>Tag Number / ટેગ નંબર</label>
+<input id="tag" placeholder="Optional">
+<button class="primary" onclick="addStock()">Save Stock / સેવ કરો</button>
 </div>
-<div class="card"><h3>Stock List</h3><div id="stockList"></div></div>
+<div class="card">
+<h3>Stock List / સ્ટોક લિસ્ટ</h3>
+<div class="tablewrap" id="stockList"></div>
+</div>
 </section>
 
-<!-- CUSTOMERS -->
 <section id="customers" class="page">
-<h2>Customer Accounts</h2>
+<h2>Customers / ગ્રાહકો</h2>
 <div class="card">
-<label>Customer Name</label><input id="custName">
-<label>Mobile Number</label><input id="custMobile" inputmode="numeric">
-<label>Address</label><input id="custAddress">
+<label>Customer Name / ગ્રાહકનું નામ</label>
+<input id="custName">
+<label>Mobile Number / મોબાઇલ નંબર</label>
+<input id="custMobile" inputmode="numeric">
+<label>Address / સરનામું</label>
+<input id="custAddress">
 <button class="primary" onclick="addCustomer()">Save Customer</button>
 </div>
 <div class="card"><h3>Customer List</h3><div id="customerList"></div></div>
 </section>
 
-<!-- WHOLESALERS -->
 <section id="suppliers" class="page">
-<h2>Wholesaler Accounts</h2>
+<h2>Wholesalers / હોલસેલર</h2>
 <div class="card">
 <label>Wholesaler Name</label><input id="supName">
 <label>Mobile Number</label><input id="supMobile" inputmode="numeric">
@@ -129,621 +139,442 @@ body *{visibility:hidden!important}
 <div class="card"><h3>Wholesaler List</h3><div id="supplierList"></div></div>
 </section>
 
-<!-- BILLING -->
 <section id="billing" class="page">
-<h2>Jewellery Billing</h2>
+<h2>Billing / બિલિંગ</h2>
 
-<div class="card">
-<h3>Bill Type / બિલનો પ્રકાર</h3>
+<div class="card no-print">
+<h3>Create New Bill / નવું બિલ</h3>
+
+<label>Bill Type / બિલનો પ્રકાર</label>
 <select id="billType" onchange="calculateBill()">
 <option value="Estimate">Estimate / અંદાજિત બિલ</option>
-<option value="GST Invoice">GST Tax Invoice / GST બિલ</option>
+<option value="GST Bill">GST Bill / GST બિલ</option>
 </select>
+
+<label>Bill Language / બિલની ભાષા</label>
+<select id="billLanguage" onchange="calculateBill()">
+<option value="both">Gujarati + English</option>
+<option value="en">English</option>
+<option value="gu">ગુજરાતી</option>
+</select>
+
 <label>Bill Date / તારીખ</label>
 <input type="date" id="billDate">
-<label>Customer Name / ગ્રાહકનું નામ</label>
-<input id="billCustomer" placeholder="Customer Name">
-<label>Mobile Number / મોબાઇલ નંબર</label>
-<input id="billMobile" inputmode="numeric" placeholder="Mobile Number">
-<label>Customer Address / સરનામું</label>
-<input id="billAddress" placeholder="Address">
-</div>
 
-<div class="card">
-<h3>Gold & Silver Rates / ભાવ</h3>
-<p class="small">Rates are taken from Rates / Settings. Enter price per gram there.</p>
-<div class="grid">
-<div>22K Gold<div class="stat" id="show22">₹0/g</div></div>
-<div>24K Gold<div class="stat" id="show24">₹0/g</div></div>
-<div>Silver<div class="stat" id="showSilver">₹0/g</div></div>
-<div>GST<div class="stat" id="showGST">3%</div></div>
-</div>
-</div>
-
-<div class="card">
-<h3>Add Jewellery Item / વસ્તુ ઉમેરો</h3>
-<label>Metal / ધાતુ</label>
-<select id="bMetal" onchange="setItemRate()">
-<option value="Gold">Gold / સોનું</option>
-<option value="Silver">Silver / ચાંદી</option>
+<label>Customer / ગ્રાહક</label>
+<select id="billCustomer" onchange="calculateBill()">
+<option value="">Walk-in Customer</option>
 </select>
 
-<label>Item Name / વસ્તુનું નામ</label>
-<input id="bName" placeholder="Ring, Chain, Necklace">
+<label>Customer Mobile / મોબાઇલ</label>
+<input id="billMobile" placeholder="Mobile number">
 
-<label>Purity / કેરેટ</label>
-<select id="bPurity" onchange="setItemRate()">
-<option value="22K">22K</option>
-<option value="24K">24K</option>
-<option value="18K">18K</option>
-<option value="925">925 Silver</option>
-<option value="Other">Other</option>
-</select>
-
-<label>Pieces / નંગ</label>
-<input type="number" id="bPieces" value="1" min="1">
-
-<label>Net Weight (grams) / વજન</label>
-<input type="number" id="bWeight" step="0.001" placeholder="0.000">
-
-<label>Rate Per Gram (₹) / પ્રતિ ગ્રામ ભાવ</label>
-<input type="number" id="bRate" step="0.01" placeholder="Rate">
-
-<label>Making Charges (₹) / ઘડામણ</label>
-<input type="number" id="bMaking" value="0">
-
-<label>Stone / Other Charges (₹)</label>
-<input type="number" id="bStone" value="0">
-
-<button class="primary full" onclick="addBillItem()">+ Add Item / વસ્તુ ઉમેરો</button>
+<div class="line">
+<h3>Items / વસ્તુઓ</h3>
+<div id="billItems"></div>
+<button class="primary" onclick="addBillItem()">+ Add Item / વસ્તુ ઉમેરો</button>
 </div>
 
-<div class="card">
-<h3>Bill Items / બિલની વસ્તુઓ</h3>
-<div class="table-wrap">
-<table>
-<thead>
-<tr>
-<th>Item</th><th>Weight</th><th>Rate</th><th>Amount</th><th></th>
-</tr>
-</thead>
-<tbody id="billItems">
-<tr><td colspan="5">No items added</td></tr>
-</tbody>
-</table>
-</div>
+<div class="line">
+<h3>Exchange / જૂનું સોનું-ચાંદી</h3>
+<label>Old Gold Value (₹) / જૂના સોનાની કિંમત</label>
+<input type="number" id="oldGold" value="0" oninput="calculateBill()">
+<label>Old Silver Value (₹) / જૂની ચાંદીની કિંમત</label>
+<input type="number" id="oldSilver" value="0" oninput="calculateBill()">
 </div>
 
-<div class="card">
-<h3>Old Gold / Silver Exchange</h3>
-<label>Exchange Metal</label>
-<select id="exchangeMetal">
-<option>Gold</option><option>Silver</option>
-</select>
-<label>Exchange Weight (grams)</label>
-<input id="exchangeWeight" type="number" step="0.001" value="0">
-<label>Exchange Value (₹) / જૂની વસ્તુની કિંમત</label>
-<input id="exchangeValue" type="number" value="0" oninput="calculateBill()">
-</div>
-
-<div class="card">
-<h3>Payment Details / ચુકવણી</h3>
-<label>Cash (₹)</label>
-<input type="number" id="cashPay" value="0" oninput="calculateBill()">
+<div class="line">
+<h3>Payment / ચુકવણી</h3>
+<label>Cash (₹) / રોકડ</label>
+<input type="number" id="payCash" value="0" oninput="calculateBill()">
 <label>UPI (₹)</label>
-<input type="number" id="upiPay" value="0" oninput="calculateBill()">
-<label>Card (₹)</label>
-<input type="number" id="cardPay" value="0" oninput="calculateBill()">
+<input type="number" id="payUPI" value="0" oninput="calculateBill()">
+<label>Card (₹) / કાર્ડ</label>
+<input type="number" id="payCard" value="0" oninput="calculateBill()">
 </div>
 
-<div class="card">
-<h3>Bill Summary / બિલની વિગતો</h3>
-<div class="row"><span>Subtotal / કુલ કિંમત</span><b id="subTotal">₹0.00</b></div>
-<div class="row"><span>CGST</span><b id="cgstAmount">₹0.00</b></div>
-<div class="row"><span>SGST</span><b id="sgstAmount">₹0.00</b></div>
-<div class="row"><span>Total GST</span><b id="gstAmount">₹0.00</b></div>
-<div class="row"><span>Grand Total / કુલ બિલ</span><b id="grandTotal">₹0.00</b></div>
-<div class="row"><span>Old Metal Exchange</span><b id="exchangeDisplay">₹0.00</b></div>
-<hr>
-<div class="row"><span>Net Payable / ચૂકવવાના રૂપિયા</span><span class="total" id="netPayable">₹0.00</span></div>
-<div class="row"><span>Paid / ચૂકવેલ</span><b id="paidDisplay">₹0.00</b></div>
-<div class="row"><span>Balance / બાકી</span><b id="balanceDisplay">₹0.00</b></div>
-<p class="small">GST calculation is based on the taxable item amount. Exchange value is deducted after GST.</p>
+<div class="line">
+<h3>Calculation / ગણતરી</h3>
+<div id="calculation"></div>
 </div>
 
-<div class="card">
-<button class="primary full" onclick="saveBill()">Save Bill / બિલ સેવ કરો</button>
-<br><br>
-<button class="secondary full" onclick="printCurrentBill()">Print Current Bill / બિલ પ્રિન્ટ કરો</button>
-<br><br>
-<button class="secondary full" onclick="clearBill()">Clear / નવું બિલ</button>
+<button class="primary" onclick="saveBill()">Save Bill / બિલ સેવ કરો</button>
+<button class="secondary" onclick="calculateBill()">Calculate / ગણતરી</button>
 </div>
-</section>
 
-<!-- BILL HISTORY -->
-<section id="history" class="page">
-<h2>Bill History / બિલનો ઇતિહાસ</h2>
-<div class="card">
-<div id="billHistory">No bills saved</div>
+<div class="card print-area">
+<div id="billPreview" class="billpaper">
+<p>Select items to prepare a bill.</p>
+</div>
+<div class="no-print">
+<button class="primary" onclick="printBill()">Print / PDF</button>
+</div>
+</div>
+
+<div class="card no-print">
+<h3>Bill History / બિલ હિસ્ટ્રી</h3>
+<div id="billHistory"></div>
 </div>
 </section>
 
-<!-- EXPENSES -->
 <section id="expenses" class="page">
-<h2>Expenses</h2>
+<h2>Expenses / ખર્ચ</h2>
 <div class="card">
-<label>Expense Name</label>
+<label>Expense Name / ખર્ચનું નામ</label>
 <input id="expenseName" placeholder="Rent, Electricity, Salary">
-<label>Amount (₹)</label>
-<input id="expenseAmount" type="number">
+<label>Amount (₹) / રકમ</label>
+<input type="number" id="expenseAmount">
 <button class="primary" onclick="addExpense()">Save Expense</button>
 </div>
 <div class="card"><h3>Expense History</h3><div id="expenseList"></div></div>
 </section>
 
-<!-- RATES AND SETTINGS -->
-<section id="rates" class="page">
-<h2>Rates / Settings</h2>
+<section id="settings" class="page">
+<h2>Shop Settings / દુકાનની માહિતી</h2>
 <div class="card">
-<h3>Gold & Silver Rates</h3>
-<p class="small">Enter the current selling rate per gram in rupees.</p>
-<label>22 Carat Gold Rate (₹ / gram)</label>
-<input id="rate22" type="number" step="0.01">
-<label>24 Carat Gold Rate (₹ / gram)</label>
-<input id="rate24" type="number" step="0.01">
-<label>Silver Rate (₹ / gram)</label>
-<input id="rateSilver" type="number" step="0.01">
-<label>GST Rate (%)</label>
-<input id="gstRate" type="number" step="0.01" value="3">
-<button class="primary full" onclick="saveRates()">Save Rates / ભાવ સેવ કરો</button>
+<label>Shop Name</label>
+<input id="shopName" value="SHREE BRAHMANI JEWELLERS">
+<label>Tagline</label>
+<input id="shopTagline" value="Pure Gold. Pure Elegance">
+<label>Shop Address</label>
+<textarea id="shopAddress" rows="3" placeholder="Enter full shop address"></textarea>
+<label>Mobile Number</label>
+<input id="shopMobile" value="9428983216">
+<label>GSTIN</label>
+<input id="shopGSTIN" placeholder="Enter GSTIN">
 </div>
 
 <div class="card">
-<h3>Shop Details / દુકાનની વિગતો</h3>
-<label>Shop Name</label>
-<input id="shopName" value="SHREE BRAHMANI JEWELLERS">
-<label>Shop Address</label>
-<input id="shopAddress" placeholder="Shop Address">
-<label>Mobile Number</label>
-<input id="shopMobile" placeholder="Mobile Number">
-<label>GSTIN Number</label>
-<input id="shopGSTIN" placeholder="GSTIN (optional)">
-<button class="primary full" onclick="saveShop()">Save Shop Details</button>
+<h3>Metal Rates / આજના ભાવ</h3>
+<p class="small">Enter rates per 10 grams. Rates are manually updated by you.</p>
+<label>Gold 24K Rate (₹ / 10 gm)</label>
+<input type="number" id="rate24" value="0">
+<label>Gold 22K Rate (₹ / 10 gm)</label>
+<input type="number" id="rate22" value="0">
+<label>Silver 999 Rate (₹ / 10 gm)</label>
+<input type="number" id="rateSilver" value="0">
+<button class="primary" onclick="saveSettings()">Save Settings / સેવ કરો</button>
+</div>
+
+<div class="card">
+<h3>GST Settings</h3>
+<label>GST Rate (%)</label>
+<input type="number" id="gstRate" value="3" step="0.1">
+<p class="small">GST is divided equally into CGST and SGST for local sales. Verify tax treatment with your accountant.</p>
 </div>
 </section>
 
 </main>
 
-<div id="printArea"></div>
-
 <script>
+"use strict";
+
 const $=id=>document.getElementById(id);
-
-function getData(key){
-try{return JSON.parse(localStorage.getItem(key)||"[]")}
-catch(e){return []}
-}
-function saveData(key,data){
-localStorage.setItem(key,JSON.stringify(data));
-}
-function money(n){
-return '₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
-}
-function safe(v){
-return String(v??'').replace(/[&<>"']/g,c=>({
-'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-}[c]));
-}
-
-let billCart=[];
-let currentBill=null;
+const getData=key=>{
+ try{return JSON.parse(localStorage.getItem("sbj_"+key)||"[]")}
+ catch(e){return []}
+};
+const saveData=(key,data)=>localStorage.setItem("sbj_"+key,JSON.stringify(data));
+const num=id=>Math.max(0,Number($(id).value)||0);
+const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 function showPage(id,btn){
-document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));
-$(id).classList.add('show');
-document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-btn.classList.add('active');
-refresh();
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("show"));
+ $(id).classList.add("show");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ refresh();
 }
 
 function addStock(){
-let name=$('itemName').value.trim();
-let weight=Number($('weight').value);
-let tag=$('tag').value.trim();
-let a=getData('sbj_stock');
-if(!name||weight<=0){alert('Item name and valid weight required');return}
-if(tag&&a.some(x=>x.tag===tag)){alert('Duplicate tag number');return}
-tag=tag||'SBJ-'+Date.now();
-a.push({metal:$('metal').value,name,purity:$('purity').value,weight,pieces:Number($('pieces').value)||1,tag});
-saveData('sbj_stock',a);
-$('itemName').value='';
-$('purity').value='';
-$('weight').value='';
-$('pieces').value='1';
-$('tag').value='';
-refresh();
-alert('Stock saved: '+tag);
+ const name=$("itemName").value.trim();
+ const weight=num("weight");
+ if(!name||weight<=0){alert("Enter item name and valid weight");return}
+ const a=getData("stock");
+ let tag=$("tag").value.trim()||("SBJ-"+Date.now());
+ if(a.some(x=>x.tag===tag)){alert("Tag already exists");return}
+ a.push({metal:$("metal").value,name,purity:$("purity").value,weight,pieces:num("pieces")||1,tag});
+ saveData("stock",a);
+ ["itemName","weight","tag"].forEach(id=>$(id).value="");
+ $("pieces").value=1;
+ refresh();alert("Stock saved / સ્ટોક સેવ થયો");
 }
 
 function addCustomer(){
-let name=$('custName').value.trim();
-if(!name){alert('Customer name required');return}
-let a=getData('sbj_customers');
-a.push({name,mobile:$('custMobile').value,address:$('custAddress').value});
-saveData('sbj_customers',a);
-$('custName').value='';
-$('custMobile').value='';
-$('custAddress').value='';
-refresh();
-alert('Customer saved');
+ const name=$("custName").value.trim();
+ if(!name){alert("Enter customer name");return}
+ const a=getData("customers");
+ a.push({id:Date.now(),name,mobile:$("custMobile").value,address:$("custAddress").value});
+ saveData("customers",a);
+ ["custName","custMobile","custAddress"].forEach(id=>$(id).value="");
+ refresh();alert("Customer saved");
 }
 
 function addSupplier(){
-let name=$('supName').value.trim();
-if(!name){alert('Wholesaler name required');return}
-let a=getData('sbj_suppliers');
-a.push({name,mobile:$('supMobile').value,address:$('supAddress').value});
-saveData('sbj_suppliers',a);
-$('supName').value='';
-$('supMobile').value='';
-$('supAddress').value='';
-refresh();
-alert('Wholesaler saved');
+ const name=$("supName").value.trim();
+ if(!name){alert("Enter wholesaler name");return}
+ const a=getData("suppliers");
+ a.push({name,mobile:$("supMobile").value,address:$("supAddress").value});
+ saveData("suppliers",a);
+ ["supName","supMobile","supAddress"].forEach(id=>$(id).value="");
+ refresh();alert("Wholesaler saved");
 }
 
 function addExpense(){
-let name=$('expenseName').value.trim();
-let amount=Number($('expenseAmount').value);
-if(!name||amount<=0){alert('Enter valid expense details');return}
-let a=getData('sbj_expenses');
-a.push({name,amount,date:new Date().toLocaleDateString('en-IN')});
-saveData('sbj_expenses',a);
-$('expenseName').value='';
-$('expenseAmount').value='';
-refresh();
-alert('Expense saved');
+ const name=$("expenseName").value.trim(),amount=num("expenseAmount");
+ if(!name||amount<=0){alert("Enter valid expense details");return}
+ const a=getData("expenses");
+ a.push({name,amount,date:new Date().toLocaleDateString("en-IN")});
+ saveData("expenses",a);
+ $("expenseName").value="";$("expenseAmount").value="";
+ refresh();alert("Expense saved");
 }
 
-// RATE SETTINGS
-function rates(){
-return {
-r22:Number($('rate22').value)||0,
-r24:Number($('rate24').value)||0,
-silver:Number($('rateSilver').value)||0,
-gst:Number($('gstRate').value)||0
-};
+function saveSettings(){
+ const s={
+ name:$("shopName").value,
+ tagline:$("shopTagline").value,
+ address:$("shopAddress").value,
+ mobile:$("shopMobile").value,
+ gstin:$("shopGSTIN").value,
+ rate24:num("rate24"),
+ rate22:num("rate22"),
+ rateSilver:num("rateSilver"),
+ gst:num("gstRate")
+ };
+ localStorage.setItem("sbj_settings",JSON.stringify(s));
+ alert("Settings saved / માહિતી સેવ થઈ");
+ updateCustomerOptions();
 }
 
-function saveRates(){
-saveData('sbj_rates',rates());
-updateRateDisplay();
-calculateBill();
-alert('Rates saved successfully');
+function loadSettings(){
+ try{
+ const s=JSON.parse(localStorage.getItem("sbj_settings")||"{}");
+ $("shopName").value=s.name||"SHREE BRAHMANI JEWELLERS";
+ $("shopTagline").value=s.tagline||"Pure Gold. Pure Elegance";
+ $("shopAddress").value=s.address||"";
+ $("shopMobile").value=s.mobile||"9428983216";
+ $("shopGSTIN").value=s.gstin||"";
+ $("rate24").value=s.rate24||0;
+ $("rate22").value=s.rate22||0;
+ $("rateSilver").value=s.rateSilver||0;
+ $("gstRate").value=s.gst??3;
+ }catch(e){}
 }
 
-function loadRates(){
-let r=getData('sbj_rates');
-r=r.length?r[0]:{r22:0,r24:0,silver:0,gst:3};
-$('rate22').value=r.r22||0;
-$('rate24').value=r.r24||0;
-$('rateSilver').value=r.silver||0;
-$('gstRate').value=r.gst??3;
-updateRateDisplay();
+function settings(){
+ try{return JSON.parse(localStorage.getItem("sbj_settings")||"{}")}
+ catch(e){return {}}
 }
 
-function saveShop(){
-let s={
-name:$('shopName').value,
-address:$('shopAddress').value,
-mobile:$('shopMobile').value,
-gstin:$('shopGSTIN').value
-};
-saveData('sbj_shop',[s]);
-alert('Shop details saved');
-}
+let itemCounter=0;
 
-function loadShop(){
-let a=getData('sbj_shop');
-if(!a.length)return;
-let s=a[0];
-$('shopName').value=s.name||'SHREE BRAHMANI JEWELLERS';
-$('shopAddress').value=s.address||'';
-$('shopMobile').value=s.mobile||'';
-$('shopGSTIN').value=s.gstin||'';
-}
-
-function updateRateDisplay(){
-let r=rates();
-$('show22').textContent=money(r.r22)+'/g';
-$('show24').textContent=money(r.r24)+'/g';
-$('showSilver').textContent=money(r.silver)+'/g';
-$('showGST').textContent=r.gst+'%';
-}
-
-function setItemRate(){
-let metal=$('bMetal').value;
-let purity=$('bPurity').value;
-let r=rates();
-if(metal==='Silver'){
-$('bRate').value=r.silver||'';
-}else if(purity==='24K'){
-$('bRate').value=r.r24||'';
-}else if(purity==='22K'){
-$('bRate').value=r.r22||'';
-}
-}
-
-// BILLING
 function addBillItem(){
-let name=$('bName').value.trim();
-let weight=Number($('bWeight').value);
-let rate=Number($('bRate').value);
-let pieces=Number($('bPieces').value)||1;
-let making=Number($('bMaking').value)||0;
-let stone=Number($('bStone').value)||0;
-
-if(!name||weight<=0||rate<=0){
-alert('Enter item name, weight and rate');
-return;
+ const id=++itemCounter;
+ const div=document.createElement("div");
+ div.className="card";
+ div.id="billItem"+id;
+ div.innerHTML=`
+ <b>Item ${id} / વસ્તુ ${id}</b>
+ <label>Metal</label>
+ <select class="bi-metal" onchange="updateItemPurity(${id})">
+ <option>Gold</option><option>Silver</option></select>
+ <label>Item Name</label>
+ <input class="bi-name" placeholder="Ring / Chain">
+ <label>Purity</label>
+ <select class="bi-purity" onchange="calculateBill()">
+ <option>22K</option><option>24K</option><option>18K</option><option>925</option><option>999</option></select>
+ <label>Weight (grams)</label>
+ <input class="bi-weight" type="number" step="0.001" value="0" oninput="calculateBill()">
+ <label>Pieces</label>
+ <input class="bi-pieces" type="number" value="1">
+ <label>Making Charges (₹) / મજૂરી</label>
+ <input class="bi-making" type="number" value="0" oninput="calculateBill()">
+ <label>Stone Charges (₹)</label>
+ <input class="bi-stone" type="number" value="0" oninput="calculateBill()">
+ <div class="total bi-total">₹0.00</div>
+ <button class="danger" onclick="removeBillItem(${id})">Remove Item</button>`;
+ $("billItems").appendChild(div);
+ updateItemPurity(id);
 }
 
-let metal=$('bMetal').value;
-let purity=$('bPurity').value;
-let metalValue=weight*rate;
-let taxable=metalValue+making+stone;
-
-billCart.push({
-name,metal,purity,weight,rate,pieces,making,stone,
-metalValue,taxable
-});
-
-$('bName').value='';
-$('bWeight').value='';
-$('bMaking').value='0';
-$('bStone').value='0';
-$('bPieces').value='1';
-renderCart();
-calculateBill();
+function updateItemPurity(id){
+ const el=$("billItem"+id);
+ if(!el)return;
+ const metal=el.querySelector(".bi-metal").value;
+ el.querySelector(".bi-purity").value=metal==="Gold"?"22K":"925";
+ calculateBill();
 }
 
-function removeBillItem(i){
-billCart.splice(i,1);
-renderCart();
-calculateBill();
+function removeBillItem(id){
+ const el=$("billItem"+id);
+ if(el)el.remove();
+ calculateBill();
 }
 
-function renderCart(){
-if(!billCart.length){
-$('billItems').innerHTML='<tr><td colspan="5">No items added</td></tr>';
-return;
-}
-$('billItems').innerHTML=billCart.map((x,i)=>`
-<tr>
-<td>${safe(x.name)}<br><small>${safe(x.metal)} ${safe(x.purity)} / ${x.pieces} pcs</small></td>
-<td>${x.weight.toFixed(3)} g</td>
-<td>${money(x.rate)}</td>
-<td>${money(x.taxable)}</td>
-<td><button class="danger" onclick="removeBillItem(${i})">X</button></td>
-</tr>`).join('');
-}
-
-function billTotals(){
-let subtotal=billCart.reduce((n,x)=>n+x.taxable,0);
-let gstRate=rates().gst;
-let gst=subtotal*gstRate/100;
-let cgst=gst/2;
-let sgst=gst/2;
-let grand=subtotal+gst;
-let exchange=Number($('exchangeValue').value)||0;
-let payable=Math.max(0,grand-exchange);
-let paid=(Number($('cashPay').value)||0)+
-(Number($('upiPay').value)||0)+
-(Number($('cardPay').value)||0);
-let balance=payable-paid;
-return {subtotal,gst,cgst,sgst,grand,exchange,payable,paid,balance};
+function getRate(metal,purity){
+ const s=settings();
+ if(metal==="Gold"){
+  let base=Number(s.rate22)||0;
+  if(purity==="24K")base=Number(s.rate24)||0;
+  if(purity==="18K")base=(Number(s.rate22)||0)*18/22;
+  if(purity==="22K")base=Number(s.rate22)||0;
+  return base/10;
+ }
+ let silver=Number(s.rateSilver)||0;
+ return silver/10*(purity==="925"?0.925:1);
 }
 
 function calculateBill(){
-let t=billTotals();
-$('subTotal').textContent=money(t.subtotal);
-$('cgstAmount').textContent=money(t.cgst);
-$('sgstAmount').textContent=money(t.sgst);
-$('gstAmount').textContent=money(t.gst);
-$('grandTotal').textContent=money(t.grand);
-$('exchangeDisplay').textContent=money(t.exchange);
-$('netPayable').textContent=money(t.payable);
-$('paidDisplay').textContent=money(t.paid);
-$('balanceDisplay').textContent=money(t.balance);
+ let subtotal=0;
+ const rows=[];
+ document.querySelectorAll("#billItems .card").forEach(el=>{
+  const metal=el.querySelector(".bi-metal").value;
+  const name=el.querySelector(".bi-name").value||"Jewellery";
+  const purity=el.querySelector(".bi-purity").value;
+  const weight=Number(el.querySelector(".bi-weight").value)||0;
+  const making=Number(el.querySelector(".bi-making").value)||0;
+  const stone=Number(el.querySelector(".bi-stone").value)||0;
+  const pieces=Number(el.querySelector(".bi-pieces").value)||1;
+  const rate=getRate(metal,purity);
+  const amount=weight*rate+making+stone;
+  subtotal+=amount;
+  el.querySelector(".bi-total").textContent=money(amount);
+  rows.push({metal,name,purity,weight,pieces,rate,making,stone,amount});
+ });
+ const old=num("oldGold")+num("oldSilver");
+ const gstRate=num("gstRate");
+ const gst=$("billType").value==="GST Bill"?(subtotal*gstRate/100):0;
+ const grand=subtotal+gst-old;
+ const paid=num("payCash")+num("payUPI")+num("payCard");
+ const due=grand-paid;
+ const cgst=gst/2,sgst=gst/2;
+ $("calculation").innerHTML=`
+ <p>Item Subtotal: <b>${money(subtotal)}</b></p>
+ <p>Old Gold/Silver Exchange: <b>${money(old)}</b></p>
+ <p>CGST: ${money(cgst)}</p>
+ <p>SGST: ${money(sgst)}</p>
+ <p>GST: ${money(gst)}</p>
+ <h3>Grand Total: <span class="total">${money(grand)}</span></h3>
+ <p>Paid: ${money(paid)}</p>
+ <p>Balance Due: <b>${money(due)}</b></p>`;
+ return {rows,subtotal,old,gst,cgst,sgst,grand,paid,due};
 }
 
-function nextBillNo(){
-let n=Number(localStorage.getItem('sbj_bill_seq')||0)+1;
-localStorage.setItem('sbj_bill_seq',n);
-return 'SBJ-'+String(n).padStart(5,'0');
+function updateCustomerOptions(){
+ const current=$("billCustomer").value;
+ const a=getData("customers");
+ $("billCustomer").innerHTML='<option value="">Walk-in Customer</option>'+
+ a.map(x=>`<option value="${x.id}">${safe(x.name)} - ${safe(x.mobile)}</option>`).join("");
+ $("billCustomer").value=current;
+}
+
+$("billCustomer").addEventListener("change",()=>{
+ const c=getData("customers").find(x=>String(x.id)===$("billCustomer").value);
+ $("billMobile").value=c?c.mobile||"":"";
+});
+
+function makeBillHTML(b){
+ const s=settings();
+ const lang=$("billLanguage").value;
+ const gu=lang==="gu",both=lang==="both";
+ const label=(en,gj)=>gu?gj:(both?en+" / "+gj:en);
+ const rows=b.rows.map((x,i)=>`
+ <tr><td>${i+1}</td><td>${safe(x.name)}<br>${x.metal} ${x.purity}</td>
+ <td>${x.weight.toFixed(3)}</td><td>${x.pieces}</td>
+ <td>${money(x.rate)}</td><td>${money(x.making+x.stone)}</td>
+ <td>${money(x.amount)}</td></tr>`).join("");
+ return `
+ <h2>${safe(s.name||"SHREE BRAHMANI JEWELLERS")}</h2>
+ <p style="text-align:center">${safe(s.tagline||"Pure Gold. Pure Elegance")}</p>
+ <p style="text-align:center">${safe(s.address||"")}</p>
+ <p style="text-align:center">Mobile: ${safe(s.mobile||"")}</p>
+ <p style="text-align:center">GSTIN: ${safe(s.gstin||"")}</p>
+ <hr>
+ <h3>${safe(b.type)} / ${b.type==="Estimate"?"અંદાજિત બિલ":"GST બિલ"}</h3>
+ <p>Bill No: ${safe(b.number)} | Date: ${safe(b.date)}</p>
+ <p>${label("Customer Name","ગ્રાહકનું નામ")}: ${safe(b.customer)}</p>
+ <p>Mobile: ${safe(b.mobile||"-")}</p>
+ <div class="tablewrap"><table>
+ <thead><tr><th>No.</th><th>${label("Item","વસ્તુ")}</th><th>${label("Weight","વજન")}</th><th>${label("Pcs","નંગ")}</th><th>${label("Rate/gm","દર/ગ્રામ")}</th><th>${label("Making + Stone","મજૂરી + સ્ટોન")}</th><th>${label("Amount","રકમ")}</th></tr></thead>
+ <tbody>${rows}</tbody></table></div>
+ <hr>
+ <p class="right">Subtotal: ${money(b.subtotal)}</p>
+ <p class="right">Old Gold/Silver Exchange: -${money(b.old)}</p>
+ <p class="right">CGST: ${money(b.cgst)}</p>
+ <p class="right">SGST: ${money(b.sgst)}</p>
+ <h3 class="right">Grand Total: ${money(b.grand)}</h3>
+ <p>Cash: ${money(b.cash)} | UPI: ${money(b.upi)} | Card: ${money(b.card)}</p>
+ <p class="right">Paid: ${money(b.paid)}</p>
+ <h3 class="right">Balance Due: ${money(b.due)}</h3>
+ <hr><p style="text-align:center">Thank you! / આભાર! ફરી પધારજો.</p>`;
 }
 
 function saveBill(){
-if(!billCart.length){alert('Add at least one item');return}
-let t=billTotals();
-if(t.balance < -0.01){
-alert('Paid amount cannot be greater than payable amount');
-return;
-}
-let type=$('billType').value;
-let bill={
-id:nextBillNo(),
-type,
-date:$('billDate').value||new Date().toISOString().slice(0,10),
-customer:$('billCustomer').value.trim(),
-mobile:$('billMobile').value.trim(),
-address:$('billAddress').value.trim(),
-items:JSON.parse(JSON.stringify(billCart)),
-exchangeMetal:$('exchangeMetal').value,
-exchangeWeight:Number($('exchangeWeight').value)||0,
-cash:Number($('cashPay').value)||0,
-upi:Number($('upiPay').value)||0,
-card:Number($('cardPay').value)||0,
-...t,
-gstRate:rates().gst
-};
-
-let a=getData('sbj_bills');
-a.push(bill);
-saveData('sbj_bills',a);
-currentBill=bill;
-alert('Bill saved: '+bill.id);
-refresh();
+ const calc=calculateBill();
+ if(!calc.rows.length||!calc.rows.some(x=>x.weight>0)){
+  alert("Add at least one item with weight");return;
+ }
+ if(calc.grand<0){alert("Exchange amount cannot exceed bill total");return}
+ const customer=getData("customers").find(x=>String(x.id)===$("billCustomer").value);
+ const bills=getData("bills");
+ const number="SBJ-"+String(Date.now()).slice(-8);
+ const b={
+ ...calc,number,
+ type:$("billType").value,
+ date:$("billDate").value,
+ customer:customer?customer.name:"Walk-in Customer",
+ mobile:$("billMobile").value,
+ cash:num("payCash"),upi:num("payUPI"),card:num("payCard")
+ };
+ saveData("bills",[...bills,b]);
+ $("billPreview").innerHTML=makeBillHTML(b);
+ refreshHistory();
+ alert("Bill saved: "+number);
 }
 
-function clearBill(){
-if(!confirm('Clear current bill?'))return;
-billCart=[];
-currentBill=null;
-['billCustomer','billMobile','billAddress','bName','bWeight'].forEach(id=>$(id).value='');
-$('exchangeValue').value='0';
-$('exchangeWeight').value='0';
-$('cashPay').value='0';
-$('upiPay').value='0';
-$('cardPay').value='0';
-$('bMaking').value='0';
-$('bStone').value='0';
-$('bPieces').value='1';
-renderCart();
-calculateBill();
-}
-
-function makePrintBill(b){
-let shop=getData('sbj_shop')[0]||{
-name:'SHREE BRAHMANI JEWELLERS',
-address:'',
-mobile:'',
-gstin:''
-};
-
-let rows=b.items.map(x=>`
-<tr>
-<td>${safe(x.name)}<br>${safe(x.metal)} ${safe(x.purity)}</td>
-<td>${x.pieces}</td>
-<td>${x.weight.toFixed(3)}</td>
-<td>${money(x.rate)}</td>
-<td>${money(x.making)}</td>
-<td>${money(x.taxable)}</td>
-</tr>`).join('');
-
-let typeLabel=b.type==='Estimate'?
-'ESTIMATE / અંદાજિત બિલ':
-'GST TAX INVOICE / GST બિલ';
-
-return `
-<div style="font-family:Arial;color:#222">
-<center>
-<h2>${safe(shop.name)}</h2>
-<p>Pure Gold. Pure Elegance</p>
-<p>${safe(shop.address)}<br>Mobile: ${safe(shop.mobile)}</p>
-${shop.gstin?'<p>GSTIN: '+safe(shop.gstin)+'</p>':''}
-<h3>${typeLabel}</h3>
-</center>
-<hr>
-<p><b>Bill No:</b> ${safe(b.id)} &nbsp; <b>Date:</b> ${safe(b.date)}</p>
-<p><b>Customer:</b> ${safe(b.customer)}<br>
-<b>Mobile:</b> ${safe(b.mobile)}<br>
-<b>Address:</b> ${safe(b.address)}</p>
-<table style="width:100%;border-collapse:collapse;font-size:12px">
-<thead><tr>
-<th>Item</th><th>Qty</th><th>Wt(g)</th><th>Rate</th><th>Making</th><th>Amount</th>
-</tr></thead>
-<tbody>${rows}</tbody>
-</table>
-<hr>
-<p>Subtotal / કુલ કિંમત: <b>${money(b.subtotal)}</b></p>
-<p>CGST: ${money(b.cgst)}</p>
-<p>SGST: ${money(b.sgst)}</p>
-<p>Total GST: ${money(b.gst)}</p>
-<h3>Grand Total: ${money(b.grand)}</h3>
-<p>Old ${safe(b.exchangeMetal)} Exchange: ${b.exchangeWeight} gm / ${money(b.exchange)}</p>
-<h3>Net Payable: ${money(b.payable)}</h3>
-<p>Cash: ${money(b.cash)} | UPI: ${money(b.upi)} | Card: ${money(b.card)}</p>
-<p>Paid: ${money(b.paid)} | Balance: ${money(b.balance)}</p>
-<hr>
-<center>
-<p>Thank you for shopping with us!</p>
-<p>આપનો આભાર. ફરી પધારજો.</p>
-</center>
-</div>`;
-}
-
-function printCurrentBill(){
-if(!currentBill){
-alert('First save the bill, then print it.');
-return;
-}
-$('printArea').innerHTML=makePrintBill(currentBill);
-window.print();
-}
-
-function printSavedBill(id){
-let b=getData('sbj_bills').find(x=>x.id===id);
-if(!b)return;
-currentBill=b;
-$('printArea').innerHTML=makePrintBill(b);
-window.print();
+function printBill(){
+ if(!$("billPreview").innerHTML.includes("Grand Total")){
+  alert("Please save a bill first");return;
+ }
+ window.print();
 }
 
 function refreshHistory(){
-let a=getData('sbj_bills').slice().reverse();
-if(!a.length){
-$('billHistory').innerHTML='No bills saved';
-return;
-}
-$('billHistory').innerHTML=a.map(b=>`
-<div class="card">
-<b>${safe(b.id)}</b> - ${safe(b.type)}
-<p>${safe(b.customer)} | ${safe(b.date)}</p>
-<p class="total">${money(b.payable)}</p>
-<button class="primary" onclick="printSavedBill('${safe(b.id)}')">Print Bill</button>
-</div>`).join('');
+ const a=getData("bills");
+ $("billHistory").innerHTML=a.slice().reverse().map(b=>
+ `<div class="line"><b>${safe(b.number)}</b><br>${safe(b.date)} | ${safe(b.customer)}<br>${safe(b.type)} | ${money(b.grand)}<br><button class="secondary" onclick="viewBill('${safe(b.number)}')">View / Print</button></div>`
+ ).join("")||"No bills saved";
 }
 
-// GENERAL REFRESH
+function viewBill(number){
+ const b=getData("bills").find(x=>x.number===number);
+ if(!b)return;
+ $("billPreview").innerHTML=makeBillHTML(b);
+ $("billing").scrollIntoView();
+}
+
 function refresh(){
-let s=getData('sbj_stock');
-let c=getData('sbj_customers');
-let w=getData('sbj_suppliers');
-let e=getData('sbj_expenses');
-let b=getData('sbj_bills');
+ const s=getData("stock"),c=getData("customers"),w=getData("suppliers"),e=getData("expenses");
+ $("goldTotal").textContent=s.filter(x=>x.metal==="Gold").reduce((n,x)=>n+x.weight,0).toFixed(3)+" gm";
+ $("silverTotal").textContent=s.filter(x=>x.metal==="Silver").reduce((n,x)=>n+x.weight,0).toFixed(3)+" gm";
+ $("customerTotal").textContent=c.length;
+ $("itemTotal").textContent=s.length;
+ $("billTotal").textContent=getData("bills").length;
+ $("expenseTotal").textContent=money(e.reduce((n,x)=>n+x.amount,0));
 
-$('goldTotal').textContent=s.filter(x=>x.metal==='Gold').reduce((n,x)=>n+Number(x.weight),0).toFixed(3)+' gm';
-$('silverTotal').textContent=s.filter(x=>x.metal==='Silver').reduce((n,x)=>n+Number(x.weight),0).toFixed(3)+' gm';
-$('customerTotal').textContent=c.length;
-$('itemTotal').textContent=s.length;
-$('billTotal').textContent=b.length;
-$('expenseTotal').textContent=money(e.reduce((n,x)=>n+Number(x.amount),0));
-
-$('stockList').innerHTML=s.map(x=>
-`<p>${safe(x.name)} | ${safe(x.metal)} | ${x.weight} gm | ${safe(x.tag)}</p>`
-).join('')||'No stock added';
-
-$('customerList').innerHTML=c.map(x=>
-`<p>${safe(x.name)} | ${safe(x.mobile)||'-'} | ${safe(x.address)||'-'}</p>`
-).join('')||'No customers added';
-
-$('supplierList').innerHTML=w.map(x=>
-`<p>${safe(x.name)} | ${safe(x.mobile)||'-'} | ${safe(x.address)||'-'}</p>`
-).join('')||'No wholesalers added';
-
-$('expenseList').innerHTML=e.map(x=>
-`<p>${safe(x.date)} | ${safe(x.name)} | ${money(x.amount)}</p>`
-).join('')||'No expenses added';
-
-refreshHistory();
-updateRateDisplay();
-calculateBill();
+ $("stockList").innerHTML=s.map(x=>`<p>${safe(x.name)} | ${safe(x.metal)} ${safe(x.purity)} | ${x.weight} gm | ${safe(x.tag)}</p>`).join("")||"No stock added";
+ $("customerList").innerHTML=c.map(x=>`<p>${safe(x.name)} | ${safe(x.mobile)} | ${safe(x.address)}</p>`).join("")||"No customers added";
+ $("supplierList").innerHTML=w.map(x=>`<p>${safe(x.name)} | ${safe(x.mobile)} | ${safe(x.address)}</p>`).join("")||"No wholesalers added";
+ $("expenseList").innerHTML=e.map(x=>`<p>${safe(x.date)} | ${safe(x.name)} | ${money(x.amount)}</p>`).join("")||"No expenses added";
+ updateCustomerOptions();
+ refreshHistory();
 }
 
-// STARTUP
-$('billDate').value=new Date().toISOString().slice(0,10);
-loadRates();
-loadShop();
+$("billDate").value=new Date().toISOString().slice(0,10);
+loadSettings();
+addBillItem();
 refresh();
 </script>
 </body>
