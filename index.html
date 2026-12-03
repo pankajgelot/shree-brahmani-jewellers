@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shree Brahmani Jewellers</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5f0;color:#30251d;font-family:Arial,sans-serif}
+header{background:#392719;color:#fff;padding:22px 16px}
+header h2{margin:0 0 6px}
+header p{margin:0;color:#e7d4ad}
+nav{display:flex;overflow:auto;background:#fff;padding:10px;gap:8px;position:sticky;top:0}
+nav button{white-space:nowrap;border:1px solid #ddd;background:#fff;padding:11px 14px;border-radius:9px}
+nav button.active{background:#a77b35;color:#fff}
+main{padding:16px;max-width:900px;margin:auto}
+.card{background:white;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #0000000c}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{font-size:23px;font-weight:bold;color:#956b2c;margin-top:8px}
+input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;border-radius:8px;font-size:16px}
+label{font-size:14px;font-weight:bold}
+button.primary{background:#8b642d;color:white;border:0;border-radius:8px;padding:12px 18px;font-size:15px}
+button.danger{background:#a33;color:white;border:0;border-radius:7px;padding:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:10px 6px;border-bottom:1px solid #eee;text-align:left}
+.page{display:none}.page.show{display:block}
+.small{color:#777;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h2>SHREE BRAHMANI JEWELLERS</h2>
+<p>Pure Gold. Pure Elegance</p>
+</header>
+
+<nav>
+<button class="active" onclick="showPage('home',this)">Dashboard</button>
+<button onclick="showPage('stock',this)">Stock</button>
+<button onclick="showPage('customers',this)">Customers</button>
+<button onclick="showPage('suppliers',this)">Wholesalers</button>
+<button onclick="showPage('billing',this)">Billing</button>
+<button onclick="showPage('expenses',this)">Expenses</button>
+</nav>
+
+<main>
+<section id="home" class="page show">
+<h2>Dashboard</h2>
+<div class="grid">
+<div class="card">Gold Stock<div class="stat" id="goldTotal">0 gm</div></div>
+<div class="card">Silver Stock<div class="stat" id="silverTotal">0 gm</div></div>
+<div class="card">Customers<div class="stat" id="customerTotal">0</div></div>
+<div class="card">Stock Items<div class="stat" id="itemTotal">0</div></div>
+</div>
+<div class="card">
+<h3>Welcome to your jewellery software</h3>
+<p>Manage your shop's stock, customers, wholesalers and billing.</p>
+<p class="small">This is the initial version. Secure online sync and backup will be added in later steps.</p>
+</div>
+</section>
+
+<section id="stock" class="page">
+<h2>Stock Management</h2>
+<div class="card">
+<h3>Add New Item</h3>
+<label>Metal</label>
+<select id="metal"><option>Gold</option><option>Silver</option></select>
+<label>Item Name</label><input id="itemName" placeholder="Ring, Chain, Necklace">
+<label>Purity / Carat</label><input id="purity" placeholder="22K, 18K, 925">
+<label>Weight (grams)</label><input id="weight" type="number" step="0.001">
+<label>Pieces</label><input id="pieces" type="number">
+<label>Tag Number (old stock only)</label><input id="tag" placeholder="Existing tag number">
+<button class="primary" onclick="addStock()">Save Stock</button>
+</div>
+<div class="card"><h3>Stock List</h3><div id="stockList"></div></div>
+</section>
+
+<section id="customers" class="page">
+<h2>Customer Accounts</h2>
+<div class="card">
+<label>Customer Name</label><input id="custName">
+<label>Mobile Number</label><input id="custMobile" inputmode="numeric">
+<label>Address</label><input id="custAddress">
+<button class="primary" onclick="addCustomer()">Save Customer</button>
+</div>
+<div class="card"><h3>Customer List</h3><div id="customerList"></div></div>
+</section>
+
+<section id="suppliers" class="page">
+<h2>Wholesaler Accounts</h2>
+<div class="card">
+<label>Wholesaler Name</label><input id="supName">
+<label>Mobile Number</label><input id="supMobile" inputmode="numeric">
+<label>Address</label><input id="supAddress">
+<button class="primary" onclick="addSupplier()">Save Wholesaler</button>
+</div>
+<div class="card"><h3>Wholesaler List</h3><div id="supplierList"></div></div>
+</section>
+
+<section id="billing" class="page">
+<h2>Billing</h2>
+<div class="card">
+<p>Billing module will include estimates, GST bills, labour calculation, old gold/silver adjustments and split payments.</p>
+<p class="small">We will build and test its calculations before using it for real shop bills.</p>
+</div>
+</section>
+
+<section id="expenses" class="page">
+<h2>Expenses</h2>
+<div class="card">
+<label>Expense Name</label><input id="expenseName" placeholder="Rent, Electricity, Salary">
+<label>Amount (₹)</label><input id="expenseAmount" type="number">
+<button class="primary" onclick="addExpense()">Save Expense</button>
+</div>
+<div class="card"><h3>Expense History</h3><div id="expenseList"></div></div>
+</section>
+</main>
+
+<script>
+const getData=(key)=>JSON.parse(localStorage.getItem(key)||"[]");
+const saveData=(key,data)=>localStorage.setItem(key,JSON.stringify(data));
+
+function showPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));
+ document.getElementById(id).classList.add('show');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+ refresh();
+}
+
+function addStock(){
+ let name=document.getElementById('itemName').value.trim();
+ let weight=Number(document.getElementById('weight').value);
+ let tag=document.getElementById('tag').value.trim();
+ let items=getData('sbj_stock');
+ if(!name||weight<=0){alert('Item name aur valid weight bhariye');return}
+ if(tag&&items.some(x=>x.tag===tag)){alert('Duplicate tag number!');return}
+ if(!tag)tag='SBJ-'+Date.now();
+ items.push({metal:metal.value,name,purity:purity.value,weight,pieces:Number(pieces.value)||1,tag});
+ saveData('sbj_stock',items);
+ itemName.value='';weightInputClear();
+ alert('Stock saved. Tag: '+tag);refresh();
+}
+function weightInputClear(){weight.value='';pieces.value='';tag.value='';}
+function addCustomer(){
+ let name=custName.value.trim();
+ if(!name){alert('Customer name bhariye');return}
+ let a=getData('sbj_customers');
+ a.push({name,mobile:custMobile.value,address:custAddress.value});
+ saveData('sbj_customers',a);
+ custName.value='';custMobile.value='';custAddress.value='';
+ refresh();alert('Customer saved');
+}
+function addSupplier(){
+ let name=supName.value.trim();
+ if(!name){alert('Wholesaler name bhariye');return}
+ let a=getData('sbj_suppliers');
+ a.push({name,mobile:supMobile.value,address:supAddress.value});
+ saveData('sbj_suppliers',a);
+ supName.value='';supMobile.value='';supAddress.value='';
+ refresh();alert('Wholesaler saved');
+}
+function addExpense(){
+ let name=expenseName.value.trim(),amount=Number(expenseAmount.value);
+ if(!name||amount<=0){alert('Details sahi bhariye');return}
+ let a=getData('sbj_expenses');
+ a.push({name,amount,date:new Date().toLocaleDateString('en-IN')});
+ saveData('sbj_expenses',a);
+ expenseName.value='';expenseAmount.value='';
+ refresh();alert('Expense saved');
+}
+function refresh(){
+ let s=getData('sbj_stock'),c=getData('sbj_customers'),w=getData('sbj_suppliers'),e=getData('sbj_expenses');
+ goldTotal.textContent=s.filter(x=>x.metal==='Gold').reduce((n,x)=>n+x.weight,0).toFixed(3)+' gm';
+ silverTotal.textContent=s.filter(x=>x.metal==='Silver').reduce((n,x)=>n+x.weight,0).toFixed(3)+' gm';
+ customerTotal.textContent=c.length;itemTotal.textContent=s.length;
+ stockList.innerHTML=s.map(x=>`<p>${x.name} | ${x.metal} | ${x.weight} gm | ${x.tag}</p>`).join('')||'No stock added';
+ customerList.innerHTML=c.map(x=>`<p>${x.name} | ${x.mobile||'-'} | ${x.address||'-'}</p>`).join('')||'No customers added';
+ supplierList.innerHTML=w.map(x=>`<p>${x.name} | ${x.mobile||'-'} | ${x.address||'-'}</p>`).join('')||'No wholesalers added';
+ expenseList.innerHTML=e.map(x=>`<p>${x.date} | ${x.name} | ₹${x.amount}</p>`).join('')||'No expenses added';
+}
+refresh();
+</script>
+</body>
+</html>
